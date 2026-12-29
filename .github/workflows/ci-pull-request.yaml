@@ -2,7 +2,7 @@ name: 'CI: Pull Requests (Check and Build)'
 
 on:
   pull_request:
-    branches: [ main ]
+    types: [opened, synchronize, reopened, ready_for_review]
     
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.event.merge_group.head_sha || github.ref }}
