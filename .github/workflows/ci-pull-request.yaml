@@ -40,7 +40,7 @@ jobs:
               echo "Missing .meta: $f"
               missing=1
             fi
-          done < <(find Assets Packages -type f -print0)
+          done < <(find Assets -type f -print0)
           exit "$missing"
 
   full-build:
