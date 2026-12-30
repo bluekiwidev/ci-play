@@ -14,12 +14,42 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with: 
+          persist-credentials: false
+
+      - name: Check conflict markers and JSON validity
+        run: |
+          set -euo pipefail
+          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- 'Assets/' 'Packages/' 'ProjectSettings/'; then
+            echo "Found merge conflict markers"
+            exit 1
+          fi
+          find Assets Packages ProjectSettings -type f \( -name '*.json' -o -name '*.asmdef' \) -print0 \
+            | xargs -0 -r -n1 python3 -m json.tool > /dev/null
+
+      - name: Check paired .meta files
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.meta) continue ;;
+            esac
+            if [ ! -e "${f}.meta" ]; then
+              echo "Missing .meta: $f"
+              missing=1
+            fi
+          done < <(find Assets Packages -type f -print0)
+          exit "$missing"
 
   full-build:
     runs-on: ubuntu-latest
+    needs: 'quick-check'
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with: 
+          persist-credentials: false
 
       - name: Store library cache
         uses: actions/cache@v4
